@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  db:
+    image: mariadb:latest
+    container_name: lab-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root_secure_pass
+      MYSQL_DATABASE: cyber_lab
+    ports:
+      - "3306:3306"
+    networks:
+      - lab-network
+
+  redis:
+    image: redis:alpine
+    container_name: lab-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - lab-network
+
+  web-app:
+    build: ./app
+    container_name: lab-web
+    ports:
+      - "5000:5000"
+    depends_on:
+      - db
+      - redis
+    networks:
+      - lab-network
+
+  celery-worker:
+    build: ./worker
+    container_name: lab-worker
+    depends_on:
+      - redis
+    networks:
+      - lab-network
+
+networks:
+  lab-network:
+    driver: bridge
